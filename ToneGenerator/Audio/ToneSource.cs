@@ -4,8 +4,8 @@ using NAudio.Wave;
 namespace ToneGenerator.Audio;
 
 /// <summary>
-/// An endless sine wave. Changes of the frequency keep the phase and changes of the volume are spread over a few
-/// milliseconds, so neither they nor starting and stopping can be heard as a click.
+/// An endless tone. Changes of the frequency keep the phase; changes of the volume and of the waveform are spread over a
+/// few milliseconds. So neither they nor starting and stopping can be heard as a click.
 /// </summary>
 public sealed class ToneSource : IWaveProvider
 {
@@ -17,6 +17,12 @@ public sealed class ToneSource : IWaveProvider
 
     private double _frequency = 1000, _volume = 0.5, _phase, _gain;
     private volatile bool _audible;
+    private volatile Waveform _waveform = Waveform.Sine;
+
+    // What is heard: the shape, blended in over the one before.
+    private Waveform _shape = Waveform.Sine, _oldShape = Waveform.Sine;
+    private int _level, _oldLevel;
+    private double _blend = 1;
 
     public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(SampleRate, Channels);
 
@@ -34,6 +40,12 @@ public sealed class ToneSource : IWaveProvider
         set => Volatile.Write(ref _volume, Math.Clamp(value, 0, 1));
     }
 
+    public Waveform Waveform
+    {
+        get => _waveform;
+        set => _waveform = value;
+    }
+
     /// <summary>False fades the tone out.</summary>
     public bool Audible
     {
@@ -44,11 +56,25 @@ public sealed class ToneSource : IWaveProvider
     public int Read(byte[] buffer, int offset, int count)
     {
         var samples = MemoryMarshal.Cast<byte, float>(buffer.AsSpan(offset, count));
-        double step = Frequency / SampleRate, target = Audible ? Volume : 0;
+        double frequency = Frequency, step = frequency / SampleRate, target = Audible ? Volume : 0;
+        var waveform = Waveform;
+        int level = Waveform.LevelFor(frequency);
         for (int i = 0; i + 1 < samples.Length; i += Channels)
         {
+            if (_blend >= 1 && (_shape != waveform || _level != level))
+            {
+                (_oldShape, _oldLevel, _shape, _level, _blend) = (_shape, _level, waveform, level, 0);
+            }
+            double value = _shape.At(_phase, _level);
+            if (_blend < 1)
+            {
+                double old = _oldShape.At(_phase, _oldLevel);
+                value = old + ((value - old) * _blend);
+                _blend = Math.Min(1, _blend + GainStep);
+            }
+
             _gain += Math.Clamp(target - _gain, -GainStep, GainStep);
-            samples[i] = samples[i + 1] = (float)(Math.Sin(2 * Math.PI * _phase) * _gain);
+            samples[i] = samples[i + 1] = (float)(value * _gain);
             _phase += step;
             _phase -= Math.Floor(_phase); // kept small: a growing phase would lose precision over the hours
         }

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using ToneGenerator.Audio;
 
 namespace ToneGenerator;
 
@@ -10,6 +11,7 @@ public sealed class ToneVisualizer : FrameworkElement
 
     public static readonly DependencyProperty FrequencyProperty = Register(nameof(Frequency), 1000.0);
     public static readonly DependencyProperty VolumeProperty = Register(nameof(Volume), 0.5);
+    public static readonly DependencyProperty WaveformProperty = Register(nameof(Waveform), Waveform.Sine);
     public static readonly DependencyProperty StrokeProperty = Register<Brush?>(nameof(Stroke), null);
     public static readonly DependencyProperty CenterLineProperty = Register<Brush?>(nameof(CenterLine), null);
 
@@ -23,6 +25,12 @@ public sealed class ToneVisualizer : FrameworkElement
     {
         get => (double)GetValue(VolumeProperty);
         set => SetValue(VolumeProperty, value);
+    }
+
+    public Waveform Waveform
+    {
+        get => (Waveform)GetValue(WaveformProperty);
+        set => SetValue(WaveformProperty, value);
     }
 
     public Brush? Stroke
@@ -49,17 +57,20 @@ public sealed class ToneVisualizer : FrameworkElement
         double pixel = 1 / scale, middle = Math.Floor(height / 2 * scale) / scale;
         context.DrawRectangle(CenterLine, null, new Rect(0, middle, width, pixel));
 
-        // One point per physical pixel at least, more when the wave is steep: 200 periods still show their full height.
-        int points = (int)Math.Max(Math.Ceiling(width * scale), Frequency * Seconds * 16);
+        // Four points per physical pixel, so that edges stand straight, and enough for each of the 200 periods of 20 kHz.
+        int points = (int)Math.Max(Math.Ceiling(width * scale) * 4, Frequency * Seconds * 16);
         double amplitude = Volume * ((height / 2) - 1);
+        var shape = Waveform;
+        int level = Waveform.LevelFor(Frequency);
+        double Y(double periods) => middle - (shape.At(periods - Math.Floor(periods), level) * amplitude);
         StreamGeometry wave = new();
         using (var path = wave.Open())
         {
-            path.BeginFigure(new Point(0, middle), isFilled: false, isClosed: false);
+            path.BeginFigure(new Point(0, Y(0)), isFilled: false, isClosed: false);
             for (int i = 1; i <= points; i++)
             {
                 double x = (double)i / points;
-                path.LineTo(new Point(x * width, middle - (Math.Sin(2 * Math.PI * Frequency * Seconds * x) * amplitude)), isStroked: true, isSmoothJoin: true);
+                path.LineTo(new Point(x * width, Y(Frequency * Seconds * x)), isStroked: true, isSmoothJoin: true);
             }
         }
         wave.Freeze();

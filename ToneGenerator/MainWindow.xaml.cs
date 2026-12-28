@@ -1,8 +1,11 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Hwans.Wpf.Controls;
+using Microsoft.Win32;
 using ToneGenerator.Audio;
 
 namespace ToneGenerator;
@@ -10,11 +13,13 @@ namespace ToneGenerator;
 public partial class MainWindow : ThemedWindow
 {
     private readonly TonePlayer _player;
+    private readonly ObservableCollection<Waveform> _waveforms = [.. Waveform.BuiltIn];
 
     public MainWindow(TonePlayer player)
     {
         _player = player;
         InitializeComponent();
+        WaveformBox.ItemsSource = _waveforms;
         DataContext = player;
         UpdateButtons(moveFocus: false);
         player.PropertyChanged += OnPlayerChanged;
@@ -32,6 +37,30 @@ public partial class MainWindow : ThemedWindow
         PlayButton.Visibility = _player.IsPlaying ? Visibility.Collapsed : Visibility.Visible;
         StopButton.Visibility = _player.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
         if (moveFocus) (_player.IsPlaying ? StopButton : PlayButton).Focus();
+    }
+
+    private async void OnOpenWaveform(object sender, RoutedEventArgs e)
+    {
+        OpenFileDialog dialog = new() { Filter = Texts.FileFilter };
+        if (dialog.ShowDialog(this) == true) await LoadWaveformAsync(dialog.FileName);
+    }
+
+    /// <summary>Adds the waveform of the file to the list and plays it. The list keeps one from a file at a time.</summary>
+    internal async Task LoadWaveformAsync(string path)
+    {
+        FileErrorText.Visibility = Visibility.Collapsed;
+        try
+        {
+            var waveform = await Task.Run(() => WaveformFile.Load(path));
+            _waveforms.Add(waveform);
+            _player.Waveform = waveform;
+            while (_waveforms.Count > Waveform.BuiltIn.Count + 1) _waveforms.RemoveAt(Waveform.BuiltIn.Count);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            FileErrorText.Text = $"{Path.GetFileName(path)}: {ex.Message}";
+            FileErrorText.Visibility = Visibility.Visible;
+        }
     }
 
     private void OnToggle(object sender, RoutedEventArgs e) => _player.IsPlaying = !_player.IsPlaying;

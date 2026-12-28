@@ -52,6 +52,17 @@ public sealed class TonePlayer : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public Waveform Waveform
+    {
+        get => _source.Waveform;
+        set
+        {
+            if (value is null || value == _source.Waveform) return;
+            _source.Waveform = value;
+            Changed();
+        }
+    }
+
     public bool IsPlaying
     {
         get => _isPlaying;
