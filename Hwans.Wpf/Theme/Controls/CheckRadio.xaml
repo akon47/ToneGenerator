@@ -1,0 +1,333 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theming="clr-namespace:Hwans.Wpf.Theming">
+    <ResourceDictionary.MergedDictionaries>
+        <theming:SharedBrushes />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Effects.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+<!-- ===================== CheckBox (helper key prefix: Chk_) ===================== -->
+<Style TargetType="{x:Type CheckBox}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type CheckBox}">
+                <Border x:Name="Chk_LayoutRoot"
+                        Background="Transparent"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="Chk_Box"
+                                Grid.Column="0"
+                                Width="16"
+                                Height="16"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <Grid>
+                                <!-- 켜진 칸의 바탕은 테두리까지 한 덩어리로 덮는다: 같은 색 둘을 나란히 그리면 125% 같은 배율에서 사이가 비친다 -->
+                                <Border x:Name="Chk_Fill" Margin="-1" Background="{DynamicResource AccentBrush}" CornerRadius="3" Visibility="Hidden" />
+                                <!-- Check glyph (checked) -->
+                                <Path x:Name="Chk_CheckMark"
+                                      Data="M 3,7.25 L 5.75,10 L 11,4"
+                                      Opacity="0"
+                                      Stretch="None"
+                                      Stroke="{DynamicResource AccentForegroundBrush}"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeThickness="1.6" />
+                                <!-- Dash glyph (indeterminate) -->
+                                <Rectangle x:Name="Chk_Dash"
+                                           Width="8"
+                                           Height="2"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Fill="{DynamicResource AccentForegroundBrush}"
+                                           Opacity="0"
+                                           RadiusX="1"
+                                           RadiusY="1" />
+                            </Grid>
+                        </Border>
+
+                        <ContentPresenter x:Name="Chk_Content"
+                                          Grid.Column="1"
+                                          Margin="6,0,0,0"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Grid>
+                </Border>
+
+                <ControlTemplate.Triggers>
+                    <!-- Checked -->
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="Chk_Fill" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="Chk_CheckMark" Property="Opacity" Value="1" />
+                    </Trigger>
+
+                    <!-- Indeterminate = filled dash -->
+                    <Trigger Property="IsChecked" Value="{x:Null}">
+                        <Setter TargetName="Chk_Fill" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="Chk_Dash" Property="Opacity" Value="1" />
+                    </Trigger>
+
+                    <!-- Hover -->
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Chk_Box" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                        <Setter TargetName="Chk_Fill" Property="Opacity" Value="0.85" />
+                    </Trigger>
+
+                    <!-- Disabled -->
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Chk_LayoutRoot" Property="Opacity" Value="0.4" />
+                        <Setter Property="Cursor" Value="Arrow" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!-- ===================== Toggle switch (KEYED CheckBox, helper key prefix: Tgl_) =====================
+     설정 화면의 켜기/끄기 항목. 글자는 왼쪽, 스위치는 오른쪽 끝(설정 행 모양).
+     트랙 40×20(둥근 10), 엄지 12px. 켜짐 = Accent 트랙 + 흰 엄지, 꺼짐 = 어두운 트랙 + BorderStrong 테두리 + SecondaryForeground 엄지.
+     상태 전환은 VisualStateManager 가 200ms(QuadraticEase Out)로 엄지를 밀고 트랙 색을 겹쳐 바꾼다.
+     호버에 엄지가 1.15배, 키보드 포커스에 AccentText 링. 내용이 없으면 스위치만 남는다. -->
+<Style x:Key="ToggleSwitchStyle" TargetType="{x:Type CheckBox}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type CheckBox}">
+                <Grid x:Name="Tgl_Root" Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ContentPresenter Grid.Column="0"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      RecognizesAccessKey="True" />
+
+                    <Grid x:Name="Tgl_Switch"
+                          Grid.Column="1"
+                          Width="40"
+                          Height="20"
+                          Margin="16,0,0,0"
+                          VerticalAlignment="Center">
+                        <Border x:Name="Tgl_TrackOff"
+                                Background="{DynamicResource ControlBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderStrongBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10" />
+                        <Border x:Name="Tgl_TrackOn"
+                                Background="{DynamicResource AccentBrush}"
+                                CornerRadius="10"
+                                Opacity="0" />
+                        <Border x:Name="Tgl_Hover"
+                                Background="{DynamicResource OverlayBrush}"
+                                CornerRadius="10"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                        <Border x:Name="Tgl_FocusRing"
+                                Margin="-3"
+                                BorderBrush="{DynamicResource AccentTextBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                        <Border x:Name="Tgl_ThumbHolder"
+                                Width="20"
+                                Height="20"
+                                HorizontalAlignment="Left">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <Grid x:Name="Tgl_Thumb"
+                                  Width="12"
+                                  Height="12"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <ScaleTransform />
+                                </Grid.RenderTransform>
+                                <Ellipse Fill="{DynamicResource SecondaryForegroundBrush}" />
+                                <Ellipse x:Name="Tgl_ThumbOn" Fill="{DynamicResource AccentForegroundBrush}" Opacity="0" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="CheckStates">
+                            <VisualStateGroup.Transitions>
+                                <VisualTransition GeneratedDuration="0:0:0.2">
+                                    <VisualTransition.GeneratedEasingFunction>
+                                        <QuadraticEase EasingMode="EaseOut" />
+                                    </VisualTransition.GeneratedEasingFunction>
+                                </VisualTransition>
+                            </VisualStateGroup.Transitions>
+                            <VisualState x:Name="Checked">
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_ThumbHolder"
+                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                     To="20"
+                                                     Duration="0" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_TrackOn"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="1"
+                                                     Duration="0" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_ThumbOn"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="1"
+                                                     Duration="0" />
+                                </Storyboard>
+                            </VisualState>
+                            <VisualState x:Name="Unchecked" />
+                            <VisualState x:Name="Indeterminate" />
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                </Grid>
+
+                <ControlTemplate.Triggers>
+                    <Trigger Property="Content" Value="{x:Null}">
+                        <Setter TargetName="Tgl_Switch" Property="Margin" Value="0" />
+                    </Trigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Trigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     To="1.15" Duration="0:0:0.25" EasingFunction="{StaticResource Motion_EaseOut}" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     To="1.15" Duration="0:0:0.25" EasingFunction="{StaticResource Motion_EaseOut}" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Hover" Storyboard.TargetProperty="Opacity"
+                                                     To="0.08" Duration="{StaticResource Motion_Fast}" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.EnterActions>
+                        <Trigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                     To="1" Duration="0:0:0.25" EasingFunction="{StaticResource Motion_EaseOut}" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                     To="1" Duration="0:0:0.25" EasingFunction="{StaticResource Motion_EaseOut}" />
+                                    <DoubleAnimation Storyboard.TargetName="Tgl_Hover" Storyboard.TargetProperty="Opacity"
+                                                     To="0" Duration="0:0:0.2" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.ExitActions>
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter TargetName="Tgl_FocusRing" Property="Opacity" Value="1" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Tgl_Root" Property="Opacity" Value="0.4" />
+                        <Setter Property="Cursor" Value="Arrow" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!-- ===================== RadioButton (helper key prefix: Rdo_) ===================== -->
+<Style TargetType="{x:Type RadioButton}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RadioButton}">
+                <Border x:Name="Rdo_LayoutRoot"
+                        Background="Transparent"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0"
+                              Width="16"
+                              Height="16"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center">
+                            <Ellipse x:Name="Rdo_Ring"
+                                     Fill="{TemplateBinding Background}"
+                                     Stroke="{TemplateBinding BorderBrush}"
+                                     StrokeThickness="{TemplateBinding BorderThickness}" />
+                            <Ellipse x:Name="Rdo_Dot"
+                                     Width="6"
+                                     Height="6"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Fill="{DynamicResource AccentForegroundBrush}"
+                                     Opacity="0" />
+                        </Grid>
+
+                        <ContentPresenter x:Name="Rdo_Content"
+                                          Grid.Column="1"
+                                          Margin="6,0,0,0"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Grid>
+                </Border>
+
+                <ControlTemplate.Triggers>
+                    <!-- Checked = AccentBrush ring + inner white dot -->
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="Rdo_Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="Rdo_Ring" Property="Fill" Value="{DynamicResource AccentBrush}" />
+                        <Setter TargetName="Rdo_Dot" Property="Opacity" Value="1" />
+                    </Trigger>
+
+                    <!-- Hover -->
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Rdo_Ring" Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+                    </Trigger>
+
+                    <!-- Disabled -->
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Rdo_LayoutRoot" Property="Opacity" Value="0.4" />
+                        <Setter Property="Cursor" Value="Arrow" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+</ResourceDictionary>

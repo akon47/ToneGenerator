@@ -1,0 +1,160 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theming="clr-namespace:Hwans.Wpf.Theming">
+    <ResourceDictionary.MergedDictionaries>
+        <theming:SharedBrushes />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Effects.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+<!-- ===================== Slider (implicit, helper key prefix: Sld_) =====================
+     4px 홈 + 16px 손잡이. 지나온 쪽은 강조색. 세로도 같은 모양이다. -->
+<Style x:Key="Sld_ThumbStyle" TargetType="{x:Type Thumb}">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Thumb}">
+                <Grid Background="Transparent">
+                    <Ellipse Fill="{DynamicResource ControlFillBrush}" Stroke="{DynamicResource BorderStrongBrush}" StrokeThickness="1" />
+                    <Ellipse x:Name="Sld_Dot" Width="8" Height="8" Fill="{DynamicResource AccentBrush}" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Slider}}}" Value="True">
+                        <Setter TargetName="Sld_Dot" Property="Width" Value="10" />
+                        <Setter TargetName="Sld_Dot" Property="Height" Value="10" />
+                    </DataTrigger>
+                    <Trigger Property="IsDragging" Value="True">
+                        <Setter TargetName="Sld_Dot" Property="Width" Value="6" />
+                        <Setter TargetName="Sld_Dot" Property="Height" Value="6" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!-- 홈의 양쪽: 눌러서 옮기는 자리. 색은 Background, 굵기 방향은 Tag(가로면 비움). 손잡이 밑까지 이어지게 8px 더 그린다. -->
+<Style x:Key="Sld_TrackButtonStyle" TargetType="{x:Type RepeatButton}">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RepeatButton}">
+                <Border Background="Transparent">
+                    <Border x:Name="Sld_Line" Height="4" VerticalAlignment="Center" Background="{TemplateBinding Background}" CornerRadius="2" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="Tag" Value="Vertical">
+                        <Setter TargetName="Sld_Line" Property="Height" Value="Auto" />
+                        <Setter TargetName="Sld_Line" Property="VerticalAlignment" Value="Stretch" />
+                        <Setter TargetName="Sld_Line" Property="Width" Value="4" />
+                        <Setter TargetName="Sld_Line" Property="HorizontalAlignment" Value="Center" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<ControlTemplate x:Key="Sld_VerticalTemplate" TargetType="{x:Type Slider}">
+    <Border x:Name="Sld_Root" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="4">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" MinWidth="{TemplateBinding MinWidth}" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TickBar x:Name="Sld_Left" Width="4" Fill="{DynamicResource BorderStrongBrush}" Placement="Left" Visibility="Collapsed" />
+            <Track x:Name="PART_Track" Grid.Column="1">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Background="{DynamicResource AccentBrush}" Command="Slider.DecreaseLarge" Style="{StaticResource Sld_TrackButtonStyle}" Tag="Vertical" />
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource Sld_ThumbStyle}" />
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Sld_TrackButtonStyle}" Tag="Vertical" />
+                </Track.IncreaseRepeatButton>
+            </Track>
+            <TickBar x:Name="Sld_Right" Grid.Column="2" Width="4" Fill="{DynamicResource BorderStrongBrush}" Placement="Right" Visibility="Collapsed" />
+        </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+        <Trigger Property="TickPlacement" Value="TopLeft">
+            <Setter TargetName="Sld_Left" Property="Visibility" Value="Visible" />
+        </Trigger>
+        <Trigger Property="TickPlacement" Value="BottomRight">
+            <Setter TargetName="Sld_Right" Property="Visibility" Value="Visible" />
+        </Trigger>
+        <Trigger Property="TickPlacement" Value="Both">
+            <Setter TargetName="Sld_Left" Property="Visibility" Value="Visible" />
+            <Setter TargetName="Sld_Right" Property="Visibility" Value="Visible" />
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="Sld_Root" Property="Opacity" Value="0.4" />
+        </Trigger>
+    </ControlTemplate.Triggers>
+</ControlTemplate>
+
+<Style TargetType="{x:Type Slider}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="IsMoveToPointEnabled" Value="True" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Slider}">
+                <Border x:Name="Sld_Root" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="4">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TickBar x:Name="Sld_Top" Height="4" Fill="{DynamicResource BorderStrongBrush}" Placement="Top" Visibility="Collapsed" />
+                        <Track x:Name="PART_Track" Grid.Row="1">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Background="{DynamicResource AccentBrush}" Command="Slider.DecreaseLarge" Style="{StaticResource Sld_TrackButtonStyle}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource Sld_ThumbStyle}" />
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Sld_TrackButtonStyle}" />
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                        <TickBar x:Name="Sld_Bottom" Grid.Row="2" Height="4" Fill="{DynamicResource BorderStrongBrush}" Placement="Bottom" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="TickPlacement" Value="TopLeft">
+                        <Setter TargetName="Sld_Top" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="TickPlacement" Value="BottomRight">
+                        <Setter TargetName="Sld_Bottom" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="TickPlacement" Value="Both">
+                        <Setter TargetName="Sld_Top" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="Sld_Bottom" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Sld_Root" Property="Opacity" Value="0.4" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+        <Trigger Property="Orientation" Value="Vertical">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="20" />
+            <Setter Property="Template" Value="{StaticResource Sld_VerticalTemplate}" />
+        </Trigger>
+    </Style.Triggers>
+</Style>
+</ResourceDictionary>

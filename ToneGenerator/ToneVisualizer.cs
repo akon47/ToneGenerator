@@ -1,67 +1,68 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
-using ToneGenerator.AudioSource;
 
-namespace ToneGenerator
+namespace ToneGenerator;
+
+/// <summary>Draws the first 10 ms of the tone.</summary>
+public sealed class ToneVisualizer : FrameworkElement
 {
-	public sealed class ToneVisualizer : Canvas
-	{
-		public double Frequency
-		{
-			get { return (double)GetValue(FrequencyProperty); }
-			set { SetValue(FrequencyProperty, value); }
-		}
-		public static readonly DependencyProperty FrequencyProperty = DependencyProperty.Register(
-			"Frequency", typeof(double), typeof(ToneVisualizer),
-			new FrameworkPropertyMetadata(1000.0d, FrameworkPropertyMetadataOptions.AffectsRender));
+    private const double Seconds = 0.01;
 
-		public double Volume
-		{
-			get { return (double)GetValue(VolumeProperty); }
-			set { SetValue(VolumeProperty, value); }
-		}
-		public static readonly DependencyProperty VolumeProperty = DependencyProperty.Register(
-			"Volume", typeof(double), typeof(ToneVisualizer),
-			new FrameworkPropertyMetadata(0.5d, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty FrequencyProperty = Register(nameof(Frequency), 1000.0);
+    public static readonly DependencyProperty VolumeProperty = Register(nameof(Volume), 0.5);
+    public static readonly DependencyProperty StrokeProperty = Register<Brush?>(nameof(Stroke), null);
+    public static readonly DependencyProperty CenterLineProperty = Register<Brush?>(nameof(CenterLine), null);
 
-		public int Samples
-		{
-			get { return (int)GetValue(SamplesProperty); }
-			set { SetValue(SamplesProperty, value); }
-		}
-		public static readonly DependencyProperty SamplesProperty = DependencyProperty.Register(
-			"Samples", typeof(int), typeof(ToneVisualizer),
-			new FrameworkPropertyMetadata(400, FrameworkPropertyMetadataOptions.AffectsRender));
+    public double Frequency
+    {
+        get => (double)GetValue(FrequencyProperty);
+        set => SetValue(FrequencyProperty, value);
+    }
 
-		private Pen centerLinePen = new Pen(Brushes.DarkGray, 1.0d);
-		private Pen graphPen = new Pen(Brushes.Yellow, 1.0d);
+    public double Volume
+    {
+        get => (double)GetValue(VolumeProperty);
+        set => SetValue(VolumeProperty, value);
+    }
 
-		protected override void OnRender(DrawingContext dc)
-		{
-			base.OnRender(dc);
+    public Brush? Stroke
+    {
+        get => (Brush?)GetValue(StrokeProperty);
+        set => SetValue(StrokeProperty, value);
+    }
 
-			double centerY = ActualHeight / 2.0d;
-			double tincr = 2 * Math.PI * Frequency / 48000;
+    public Brush? CenterLine
+    {
+        get => (Brush?)GetValue(CenterLineProperty);
+        set => SetValue(CenterLineProperty, value);
+    }
 
-			PathGeometry pathGeometry = new PathGeometry();
+    private static DependencyProperty Register<T>(string name, T value) => DependencyProperty.Register(
+        name, typeof(T), typeof(ToneVisualizer), new FrameworkPropertyMetadata(value, FrameworkPropertyMetadataOptions.AffectsRender));
 
-			Point startPoint = new Point(0, centerY);
-			for (int i = 1; i < Samples; i++)
-			{
-				double v = (Math.Sin(i * tincr) * Volume);
-				Point endPoint = new Point((ActualWidth / Samples) * i, (centerY + (v * centerY)));
-				pathGeometry.AddGeometry(new LineGeometry(startPoint, endPoint));
-				startPoint = endPoint;
-			}
+    protected override void OnRender(DrawingContext context)
+    {
+        double width = ActualWidth, height = ActualHeight, scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        if (width <= 0 || height <= 0) return;
 
-			dc.DrawLine(centerLinePen, new Point(0, centerY), new Point(ActualWidth, centerY));
-			dc.DrawGeometry(Brushes.White, graphPen, pathGeometry);
-		}
-	}
+        // The line is one physical pixel, laid exactly on a row of pixels.
+        double pixel = 1 / scale, middle = Math.Floor(height / 2 * scale) / scale;
+        context.DrawRectangle(CenterLine, null, new Rect(0, middle, width, pixel));
+
+        // One point per physical pixel at least, more when the wave is steep: 200 periods still show their full height.
+        int points = (int)Math.Max(Math.Ceiling(width * scale), Frequency * Seconds * 16);
+        double amplitude = Volume * ((height / 2) - 1);
+        StreamGeometry wave = new();
+        using (var path = wave.Open())
+        {
+            path.BeginFigure(new Point(0, middle), isFilled: false, isClosed: false);
+            for (int i = 1; i <= points; i++)
+            {
+                double x = (double)i / points;
+                path.LineTo(new Point(x * width, middle - (Math.Sin(2 * Math.PI * Frequency * Seconds * x) * amplitude)), isStroked: true, isSmoothJoin: true);
+            }
+        }
+        wave.Freeze();
+        context.DrawGeometry(null, new Pen(Stroke, 1.5) { LineJoin = PenLineJoin.Round }, wave);
+    }
 }

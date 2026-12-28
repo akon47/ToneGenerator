@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 밝은 테마의 색. 이름은 Colors.xaml · Colors.Light.xaml · Colors.HighContrast.xaml 에 똑같이 둔다(쓰임은 README.md). -->
+    <Color x:Key="WindowBackgroundColor">#F3F3F3</Color>
+    <Color x:Key="ControlBackgroundColor">#FBFBFB</Color>
+    <Color x:Key="PanelBackgroundColor">#EBEBEB</Color>
+    <Color x:Key="BorderColor">#DCDCDF</Color>
+    <Color x:Key="BorderStrongColor">#96989E</Color>
+    <Color x:Key="AccentColor">#0078D4</Color>
+    <Color x:Key="AccentColorOpacity10">#1A0078D4</Color>
+    <Color x:Key="AccentColorOpacity20">#330078D4</Color>
+    <Color x:Key="AccentColorOpacity30">#4D0078D4</Color>
+    <Color x:Key="AccentColorOpacity50">#800078D4</Color>
+    <Color x:Key="SelectionColor">#2A72B5</Color>
+    <Color x:Key="SelectionColorOpacity50">#802A72B5</Color>
+    <Color x:Key="AccentTextColor">#005FB8</Color>
+    <Color x:Key="SecondaryForegroundColor">#5E636E</Color>
+    <Color x:Key="SoftForegroundColor">#2A2B2E</Color>
+    <Color x:Key="ForegroundColor">#1B1B1C</Color>
+    <Color x:Key="PressOverlayColor">#14000000</Color>
+    <Color x:Key="AccentForegroundColor">#FFFFFF</Color>
+    <Color x:Key="OverlayColor">#000000</Color>
+    <Color x:Key="GlassTintColor">#99F6F6F7</Color>
+    <Color x:Key="DangerColor">#C42B1C</Color>
+    <Color x:Key="DangerColorOpacity10">#1AC42B1C</Color>
+    <Color x:Key="DangerColorOpacity20">#33C42B1C</Color>
+    <Color x:Key="DangerColorOpacity30">#4DC42B1C</Color>
+    <Color x:Key="DangerPressedColor">#C50F1F</Color>
+    <Color x:Key="WarningColor">#B86200</Color>
+    <Color x:Key="WarningColorOpacity10">#1AB86200</Color>
+    <Color x:Key="WarningColorOpacity20">#33B86200</Color>
+    <Color x:Key="WarningColorOpacity30">#4DB86200</Color>
+    <Color x:Key="SuccessColor">#1E8A3C</Color>
+    <Color x:Key="SuccessColorOpacity10">#1A1E8A3C</Color>
+    <Color x:Key="SuccessColorOpacity20">#331E8A3C</Color>
+    <Color x:Key="SuccessColorOpacity30">#4D1E8A3C</Color>
+
+    <!-- 버튼과 마우스를 올린 곳 · 누른 곳 · 가름줄 · 스크롤 막대 -->
+    <Color x:Key="ControlFillColor">#DCDCDF</Color>
+    <Color x:Key="ControlFillColorOpacity50">#80C4C4C8</Color>
+    <Color x:Key="ControlFillPressedColor">#C2C4C9</Color>
+    <Color x:Key="ControlFillPressedColorOpacity30">#4D96989E</Color>
+    <Color x:Key="SeparatorColor">#8096989E</Color>
+    <Color x:Key="ScrollThumbColor">#96989E</Color>
+    <Color x:Key="DangerForegroundColor">#FFFFFF</Color>
+</ResourceDictionary>

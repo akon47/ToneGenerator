@@ -1,0 +1,400 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theming="clr-namespace:Hwans.Wpf.Theming"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:ctrl="clr-namespace:Hwans.Wpf.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <theming:SharedBrushes />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Effects.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  화면 낭독기가 읽는 버튼 이름. 앱이 같은 이름의 리소스를 두면 그것을 쓴다(언어).  -->
+    <sys:String x:Key="Win_FullScreenText">Full screen</sys:String>
+    <sys:String x:Key="Win_MinimizeText">Minimize</sys:String>
+    <sys:String x:Key="Win_MaximizeText">Maximize</sys:String>
+    <sys:String x:Key="Win_RestoreText">Restore</sys:String>
+    <sys:String x:Key="Win_CloseText">Close</sys:String>
+
+    <!--  제목 표시줄 버튼의 그림 (10×10 칸, 굵기 1). 모든 앱이 같은 그림을 쓴다.  -->
+    <Geometry x:Key="Win_MinimizeGlyph">M0,5 L10,5 L10,6 L0,6 Z</Geometry>
+    <Geometry x:Key="Win_MaximizeGlyph">F0 M0,0 L10,0 L10,10 L0,10 Z M1,1 L9,1 L9,9 L1,9 Z</Geometry>
+    <Geometry x:Key="Win_RestoreGlyph">F0 M3,0 L10,0 L10,7 L3,7 Z M4,1 L9,1 L9,6 L4,6 Z M0,3 L7,3 L7,10 L0,10 Z M1,4 L6,4 L6,9 L1,9 Z</Geometry>
+    <!--  전체 화면: 바깥을 향한 네 모서리 / 끝내기: 안쪽을 향한 네 모서리  -->
+    <Geometry x:Key="Win_FullScreenGlyph">M0,0 L4,0 L4,1 L1,1 L1,4 L0,4 Z M6,0 L10,0 L10,4 L9,4 L9,1 L6,1 Z M0,6 L1,6 L1,9 L4,9 L4,10 L0,10 Z M9,6 L10,6 L10,10 L6,10 L6,9 L9,9 Z</Geometry>
+    <Geometry x:Key="Win_ExitFullScreenGlyph">M3,0 L4,0 L4,4 L0,4 L0,3 L3,3 Z M6,0 L7,0 L7,3 L10,3 L10,4 L6,4 Z M0,6 L4,6 L4,10 L3,10 L3,7 L0,7 Z M6,6 L10,6 L10,7 L7,7 L7,10 L6,10 Z</Geometry>
+    <Geometry x:Key="Win_CloseGlyph">M0,0.8 L0.8,0 L5,4.2 L9.2,0 L10,0.8 L5.8,5 L10,9.2 L9.2,10 L5,5.8 L0.8,10 L0,9.2 L4.2,5 Z</Geometry>
+
+<!--
+    제목 표시줄 버튼(최소화·최대화·닫기).
+    Windows 관례대로 모서리가 각진 배경이 마우스를 올리면 부드럽게 차오른다: 보통은 회색, 닫기는 빨강. 누르는 동안은 조금 짙어진다.
+    Background 는 TemplateBinding — 스냅 레이아웃 호버(ThemedWindow 가 비클라이언트에서 직접 칠함)도 이 경로로 보인다.
+-->
+<Style x:Key="Win_CaptionButtonStyle" TargetType="{x:Type Button}">
+    <Setter Property="Width" Value="45" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource SoftForegroundBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <!-- 창 버튼은 포커스를 받지 않는다(Windows 의 다른 창과 같다) — 누른 뒤에도 치던 곳에 그대로 칠 수 있게 -->
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+    <Setter Property="Tag" Value="{DynamicResource ControlFillBrush}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+                <Grid Background="Transparent">
+                    <Border Background="{TemplateBinding Background}" />
+                    <!-- 덮개 색은 Tag 로 받는다(보통 회색, 닫기는 빨강) -->
+                    <Border x:Name="Win_CaptionOverlay"
+                            Background="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Trigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Win_CaptionOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.EnterActions>
+                        <Trigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Win_CaptionOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.ExitActions>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Tag" Value="{DynamicResource ControlFillPressedBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.5" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!--  닫기: 빨간 덮개가 100ms 에 걸쳐 차오르고 150ms 에 빠진다. 누르는 동안은 조금 짙은 빨강.  -->
+<Style x:Key="Win_CloseCaptionButtonStyle"
+       BasedOn="{StaticResource Win_CaptionButtonStyle}"
+       TargetType="{x:Type Button}">
+    <Setter Property="Tag" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+                <Grid Background="Transparent">
+                    <Border x:Name="Win_CaptionOverlay"
+                            Background="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
+                        <Trigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Win_CaptionOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.EnterActions>
+                        <Trigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="Win_CaptionOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.ExitActions>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Tag" Value="{DynamicResource DangerPressedBrush}" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!--  Themed dark Window with custom WindowChrome title bar.  -->
+<!--  Assumes the base window class (ThemedWindow) registers CommandBindings for the SystemCommands routed commands
+      and exposes ContentMargin (maximized frame compensation).  -->
+<Style x:Key="ThemedWindowStyle" TargetType="{x:Type Window}">
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <!-- 리사이즈 가능 창은 DWM 이 테두리를 그리므로 0. NoResize/CanMinimize 는 DWM 이 안 그려 아래 트리거가 1px 을 준다. -->
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Window}">
+                <Border x:Name="Win_LayoutRoot"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid x:Name="Win_ContentMargin" Margin="{Binding ContentMargin, RelativeSource={RelativeSource TemplatedParent}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Title bar  -->
+                        <!--  바탕은 창(Win_LayoutRoot)이 칠한다 — 여기서 또 칠하면 유리 배경을 덮는다. Transparent 는 눌림을 받으려고 둔다.  -->
+                        <Decorator x:Name="Win_TitleBarHome" Grid.Row="0">
+                        <Border x:Name="Win_TitleBar"
+                                Height="{Binding TitleBarHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                Background="{Binding TitleBarBackground, RelativeSource={RelativeSource TemplatedParent}}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="0,0,0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  App icon (only when the window sets one)  -->
+                                <Image x:Name="Win_Icon"
+                                       Grid.Column="0"
+                                       Width="16"
+                                       Height="16"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Source="{TemplateBinding Icon}" />
+
+                                <!--  Window title + subtitle (left). 제목이 길면 말줄임으로 줄이고 버전은 남긴다.  -->
+                                <DockPanel x:Name="Win_TitlePanel" Grid.Column="1" Margin="8,0,12,0" HorizontalAlignment="Left">
+                                    <TextBlock x:Name="Win_Subtitle"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center"
+                                               DockPanel.Dock="Right"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                               Text="{Binding TitleBarSubtitle, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <TextBlock VerticalAlignment="Center"
+                                               Foreground="{DynamicResource ForegroundBrush}"
+                                               Text="{TemplateBinding Title}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+
+                                <!--  제목 대신 넣은 내용(있으면 제목은 숨는다). 누를 수 있는 것은 스스로 IsHitTestVisibleInChrome 을 켠다.  -->
+                                <ContentPresenter x:Name="Win_TitleBarMain"
+                                                  Grid.Column="1"
+                                                  Content="{Binding TitleBarMainContent, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                                <!--  Extra content (update badge)  -->
+                                <ContentPresenter Grid.Column="2"
+                                                  VerticalAlignment="Center"
+                                                  Content="{Binding TitleBarContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  WindowChrome.IsHitTestVisibleInChrome="True" />
+
+                                <!--  Caption buttons (right)  -->
+                                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                    <!--  전체 화면(있는 창만)  -->
+                                    <Button x:Name="Win_FullScreenButton"
+                                            AutomationProperties.Name="{DynamicResource Win_FullScreenText}"
+                                            Command="{x:Static ctrl:ThemedWindow.ToggleFullScreenCommand}"
+                                            Style="{StaticResource Win_CaptionButtonStyle}"
+                                            ToolTip="{Binding FullScreenTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Visibility="Collapsed"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Path x:Name="Win_FullScreenPath"
+                                              Width="10"
+                                              Height="10"
+                                              Data="{StaticResource Win_FullScreenGlyph}"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                              Stretch="None" />
+                                    </Button>
+
+                                    <!--  Minimize  -->
+                                    <Button x:Name="Win_MinimizeButton"
+                                            AutomationProperties.Name="{DynamicResource Win_MinimizeText}"
+                                            Command="{x:Static SystemCommands.MinimizeWindowCommand}"
+                                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            Style="{StaticResource Win_CaptionButtonStyle}"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Path Width="10"
+                                              Height="10"
+                                              Data="{StaticResource Win_MinimizeGlyph}"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                              Stretch="None" />
+                                    </Button>
+
+                                    <!--  Maximize  -->
+                                    <Button x:Name="Win_MaximizeButton"
+                                            AutomationProperties.Name="{DynamicResource Win_MaximizeText}"
+                                            Command="{x:Static SystemCommands.MaximizeWindowCommand}"
+                                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            Style="{StaticResource Win_CaptionButtonStyle}"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Path Width="10"
+                                              Height="10"
+                                              Data="{StaticResource Win_MaximizeGlyph}"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                              Stretch="None" />
+                                    </Button>
+
+                                    <!--  Restore (shown only when maximized)  -->
+                                    <Button x:Name="Win_RestoreButton"
+                                            AutomationProperties.Name="{DynamicResource Win_RestoreText}"
+                                            Command="{x:Static SystemCommands.RestoreWindowCommand}"
+                                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            Style="{StaticResource Win_CaptionButtonStyle}"
+                                            Visibility="Collapsed"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Path Width="10"
+                                              Height="10"
+                                              Data="{StaticResource Win_RestoreGlyph}"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                              Stretch="None" />
+                                    </Button>
+
+                                    <!--  Close  -->
+                                    <Button x:Name="Win_CloseButton"
+                                            AutomationProperties.Name="{DynamicResource Win_CloseText}"
+                                            Command="{x:Static SystemCommands.CloseWindowCommand}"
+                                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            Style="{StaticResource Win_CloseCaptionButtonStyle}"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Path Width="10"
+                                              Height="10"
+                                              Data="{StaticResource Win_CloseGlyph}"
+                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                              Stretch="None" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        </Decorator>
+
+                        <!--  전체 화면에서 마우스를 맨 위에 대면 내려오는 제목 표시줄(위의 것을 여기로 옮겨 온다 — ThemedWindow.FullScreen).
+                              비치는 창이라도 바탕이 불투명하므로 글자는 또렷하게(ClearType) 그린다.  -->
+                        <Popup x:Name="Win_TitleBarPopup"
+                               Width="{Binding ActualWidth, ElementName=Win_LayoutRoot}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               Placement="Relative"
+                               PlacementTarget="{Binding ElementName=Win_LayoutRoot}"
+                               PopupAnimation="None"
+                               StaysOpen="True">
+                            <!--  바깥 틀은 움직이지 않는다: Popup 은 내용의 이동값까지 자리로 쳐서, 틀째 밀면 다음에 그만큼 아래에 뜬다  -->
+                            <Border ClipToBounds="True">
+                            <DockPanel x:Name="Win_TitleBarSlide" UseLayoutRounding="True">
+                                <!--  아래로 옅어지는 그림자: 탭 줄 위에 떠 있는 줄로 보이게  -->
+                                <Border Height="8" DockPanel.Dock="Bottom" IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Offset="0" Color="#38000000" />
+                                            <GradientStop Offset="1" Color="#00000000" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Border x:Name="Win_TitleBarSlot"
+                                        Background="{DynamicResource WindowBackgroundBrush}"
+                                        RenderOptions.ClearTypeHint="Enabled"
+                                        SnapsToDevicePixels="True"
+                                        TextElement.Foreground="{DynamicResource ForegroundBrush}" />
+                            </DockPanel>
+                            </Border>
+                        </Popup>
+
+                        <!--  Window body  -->
+                        <Border Grid.Row="1" Background="Transparent">
+                            <AdornerDecorator>
+                                <ContentPresenter>
+                                    <ContentPresenter.LayoutTransform>
+                                        <ScaleTransform ScaleX="{Binding ContentScale, RelativeSource={RelativeSource AncestorType={x:Type ctrl:ThemedWindow}}, FallbackValue=1}"
+                                                        ScaleY="{Binding ContentScale, RelativeSource={RelativeSource AncestorType={x:Type ctrl:ThemedWindow}}, FallbackValue=1}" />
+                                    </ContentPresenter.LayoutTransform>
+                                </ContentPresenter>
+                            </AdornerDecorator>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <ControlTemplate.Triggers>
+                    <Trigger SourceName="Win_Subtitle" Property="Text" Value="">
+                        <Setter TargetName="Win_Subtitle" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+
+                    <Trigger Property="ctrl:ThemedWindow.HasTitleBarMainContent" Value="True">
+                        <Setter TargetName="Win_TitlePanel" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+
+                    <!--  No icon set: collapse the slot so the title hugs the left edge.  -->
+                    <Trigger Property="Icon" Value="{x:Null}">
+                        <Setter TargetName="Win_Icon" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+
+                    <!--  Maximized: swap chrome, hide maximize / show restore. Content margin comes from ThemedWindow.ContentMargin.  -->
+                    <Trigger Property="WindowState" Value="Maximized">
+                        <Setter TargetName="Win_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Win_RestoreButton" Property="Visibility" Value="Visible" />
+                    </Trigger>
+
+                    <!--  유리 배경: 프레임을 창 전체로 넓히고, 불투명한 바탕 대신 글자가 읽히게 하는 옅은 빛만 얹는다.  -->
+                    <Trigger Property="ctrl:ThemedWindow.HasBackdrop" Value="True">
+                        <Setter TargetName="Win_LayoutRoot" Property="Background" Value="{DynamicResource GlassTintBrush}" />
+                    </Trigger>
+
+                    <!--  전체 화면: 제목 표시줄은 내려오는 창으로 옮겨져 있다. 최대화 버튼 대신 전체 화면을 끝내는 버튼만 둔다.  -->
+                    <Trigger Property="ctrl:ThemedWindow.CanFullScreen" Value="True">
+                        <Setter TargetName="Win_FullScreenButton" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="ctrl:ThemedWindow.IsFullScreen" Value="True">
+                        <Setter TargetName="Win_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Win_FullScreenPath" Property="Data" Value="{StaticResource Win_ExitFullScreenGlyph}" />
+                        <Setter TargetName="Win_Subtitle" Property="Text" Value="{Binding FullScreenHint, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Trigger>
+
+                    <!--  CanMinimize: disable maximize.  -->
+                    <Trigger Property="ResizeMode" Value="CanMinimize">
+                        <Setter TargetName="Win_MaximizeButton" Property="IsEnabled" Value="False" />
+                    </Trigger>
+
+                    <Trigger Property="ctrl:ThemedWindow.ShowMinimizeButton" Value="False">
+                        <Setter TargetName="Win_MinimizeButton" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+                    <Trigger Property="ctrl:ThemedWindow.ShowMaximizeButton" Value="False">
+                        <Setter TargetName="Win_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Win_RestoreButton" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+
+                    <!--  NoResize: hide min / max / restore.  -->
+                    <Trigger Property="ResizeMode" Value="NoResize">
+                        <Setter TargetName="Win_MinimizeButton" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Win_MaximizeButton" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="Win_RestoreButton" Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+        <!--  DWM 은 리사이즈 불가 창엔 테두리를 그리지 않는다 → 직접 1px.  -->
+        <Trigger Property="ResizeMode" Value="NoResize">
+            <Setter Property="BorderThickness" Value="1" />
+        </Trigger>
+        <Trigger Property="ResizeMode" Value="CanMinimize">
+            <Setter Property="BorderThickness" Value="1" />
+        </Trigger>
+    </Style.Triggers>
+</Style>
+</ResourceDictionary>

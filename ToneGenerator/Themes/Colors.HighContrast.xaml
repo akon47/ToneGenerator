@@ -1,0 +1,5 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- This app's own colors, high contrast theme. Everything else comes from Hwans.Wpf. Keep the same names in all three files. -->
+    <Color x:Key="WaveColor">#FFFF00</Color>
+</ResourceDictionary>

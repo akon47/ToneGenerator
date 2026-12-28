@@ -1,0 +1,284 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theming="clr-namespace:Hwans.Wpf.Theming"
+                    xmlns:popt="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <ResourceDictionary.MergedDictionaries>
+        <theming:SharedBrushes />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Effects.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+<!-- ======================================================================
+     ScrollBar / ScrollViewer (stock WPF, self-contained)
+     Thin (~8px, widens to ~10px on hover), dark, minimal.
+     Track transparent; Thumb BorderStrong rounded, hover SecondaryForeground.
+     No arrow repeat buttons (page buttons only, transparent).
+     ====================================================================== -->
+
+<!-- Fade animations for overlay-style scrollbar appearance -->
+<DoubleAnimation x:Key="Sb_ScrollBarFadeInAnimation"
+                 popt:Freeze="True"
+                 FillBehavior="Stop"
+                 To="1"
+                 Duration="0:0:0.3" />
+
+<DoubleAnimation x:Key="Sb_ScrollBarFadeOutAnimation"
+                 popt:Freeze="True"
+                 To="0"
+                 Duration="0:0:0.4" />
+
+<!-- Thumb default fill: BorderStrong @ 50% -->
+<Style x:Key="Sb_ThumbStyle" TargetType="{x:Type Thumb}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource ScrollThumbBrush}" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Thumb}">
+                <Border x:Name="Sb_ThumbBorder"
+                        Margin="2"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="3" />
+                <ControlTemplate.Triggers>
+                    <!-- Hover anywhere over the scrollbar: brighten + rounder thumb -->
+                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type ScrollBar}}}" Value="True">
+                        <Setter TargetName="Sb_ThumbBorder" Property="Background" Value="{DynamicResource SecondaryForegroundBrush}" />
+                        <Setter TargetName="Sb_ThumbBorder" Property="CornerRadius" Value="4" />
+                    </DataTrigger>
+                    <!-- Active drag: keep the accent muted highlight -->
+                    <Trigger Property="IsDragging" Value="True">
+                        <Setter TargetName="Sb_ThumbBorder" Property="Background" Value="{DynamicResource SecondaryForegroundBrush}" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!-- Page (track) buttons: transparent, no arrows -->
+<Style x:Key="Sb_PageButtonStyle" TargetType="{x:Type RepeatButton}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RepeatButton}">
+                <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
+<!-- Vertical scrollbar template: transparent track, thumb only (no arrows) -->
+<ControlTemplate x:Key="Sb_VerticalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+    <Grid Background="Transparent">
+        <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Sb_PageButtonStyle}" />
+            </Track.DecreaseRepeatButton>
+            <Track.Thumb>
+                <Thumb Style="{StaticResource Sb_ThumbStyle}" />
+            </Track.Thumb>
+            <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource Sb_PageButtonStyle}" />
+            </Track.IncreaseRepeatButton>
+        </Track>
+    </Grid>
+</ControlTemplate>
+
+<!-- Horizontal scrollbar template -->
+<ControlTemplate x:Key="Sb_HorizontalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+    <Grid Background="Transparent">
+        <Track x:Name="PART_Track" IsDirectionReversed="False">
+            <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource Sb_PageButtonStyle}" />
+            </Track.DecreaseRepeatButton>
+            <Track.Thumb>
+                <Thumb Style="{StaticResource Sb_ThumbStyle}" />
+            </Track.Thumb>
+            <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource Sb_PageButtonStyle}" />
+            </Track.IncreaseRepeatButton>
+        </Track>
+    </Grid>
+</ControlTemplate>
+
+<!-- ===================== IMPLICIT ScrollBar style ===================== -->
+<!-- 호버하면 바깥쪽 가장자리를 기준으로 1.25배 넓어진다. 레이아웃 폭(8px)은 그대로라 내용이 밀리지 않는다(RenderTransform). -->
+<Style TargetType="{x:Type ScrollBar}">
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BorderStrongBrush}" />
+    <!-- Vertical default (8px, widens visually to 10px on hover) -->
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="RenderTransformOrigin" Value="1,0" />
+    <Setter Property="RenderTransform">
+        <Setter.Value>
+            <ScaleTransform />
+        </Setter.Value>
+    </Setter>
+    <Setter Property="Template" Value="{StaticResource Sb_VerticalScrollBarTemplate}" />
+    <Style.Triggers>
+        <Trigger Property="Orientation" Value="Horizontal">
+            <Setter Property="Width" Value="Auto" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="RenderTransformOrigin" Value="0,1" />
+            <Setter Property="Template" Value="{StaticResource Sb_HorizontalScrollBarTemplate}" />
+        </Trigger>
+        <MultiTrigger>
+            <MultiTrigger.Conditions>
+                <Condition Property="Orientation" Value="Vertical" />
+                <Condition Property="IsMouseOver" Value="True" />
+            </MultiTrigger.Conditions>
+            <MultiTrigger.EnterActions>
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.25"
+                                         Duration="{StaticResource Motion_Normal}" EasingFunction="{StaticResource Motion_EaseOut}" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </MultiTrigger.EnterActions>
+            <MultiTrigger.ExitActions>
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1"
+                                         Duration="0:0:0.3" EasingFunction="{StaticResource Motion_EaseOut}" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </MultiTrigger.ExitActions>
+        </MultiTrigger>
+        <MultiTrigger>
+            <MultiTrigger.Conditions>
+                <Condition Property="Orientation" Value="Horizontal" />
+                <Condition Property="IsMouseOver" Value="True" />
+            </MultiTrigger.Conditions>
+            <MultiTrigger.EnterActions>
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.25"
+                                         Duration="{StaticResource Motion_Normal}" EasingFunction="{StaticResource Motion_EaseOut}" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </MultiTrigger.EnterActions>
+            <MultiTrigger.ExitActions>
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1"
+                                         Duration="0:0:0.3" EasingFunction="{StaticResource Motion_EaseOut}" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </MultiTrigger.ExitActions>
+        </MultiTrigger>
+    </Style.Triggers>
+</Style>
+
+<!-- ===================== IMPLICIT ScrollViewer style ===================== -->
+<Style TargetType="{x:Type ScrollViewer}">
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                <Grid Background="{TemplateBinding Background}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Grid.Column="0"
+                            Padding="{TemplateBinding Padding}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="0"
+                            ClipToBounds="True">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                CanHorizontallyScroll="False"
+                                                CanVerticallyScroll="False"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+
+                    <ScrollBar x:Name="PART_VerticalScrollBar"
+                               Grid.Row="0"
+                               Grid.Column="1"
+                               AutomationProperties.AutomationId="VerticalScrollBar"
+                               Cursor="Arrow"
+                               Maximum="{TemplateBinding ScrollableHeight}"
+                               Minimum="0"
+                               Orientation="Vertical"
+                               ViewportSize="{TemplateBinding ViewportHeight}"
+                               Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                               Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                    <ScrollBar x:Name="PART_HorizontalScrollBar"
+                               Grid.Row="1"
+                               Grid.Column="0"
+                               AutomationProperties.AutomationId="HorizontalScrollBar"
+                               Cursor="Arrow"
+                               Maximum="{TemplateBinding ScrollableWidth}"
+                               Minimum="0"
+                               Orientation="Horizontal"
+                               ViewportSize="{TemplateBinding ViewportWidth}"
+                               Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                               Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                </Grid>
+
+                <ControlTemplate.Triggers>
+                    <!-- Fade scrollbars in/out so they read as overlay-thin -->
+                    <MultiTrigger>
+                        <MultiTrigger.Conditions>
+                            <Condition Property="IsVisible" Value="True" />
+                            <Condition Property="ComputedVerticalScrollBarVisibility" Value="Visible" />
+                        </MultiTrigger.Conditions>
+                        <MultiTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity">
+                                    <StaticResource ResourceKey="Sb_ScrollBarFadeInAnimation" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiTrigger.EnterActions>
+                        <MultiTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard Storyboard.TargetName="PART_VerticalScrollBar" Storyboard.TargetProperty="Opacity">
+                                    <StaticResource ResourceKey="Sb_ScrollBarFadeOutAnimation" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiTrigger.ExitActions>
+                    </MultiTrigger>
+
+                    <MultiTrigger>
+                        <MultiTrigger.Conditions>
+                            <Condition Property="IsVisible" Value="True" />
+                            <Condition Property="ComputedHorizontalScrollBarVisibility" Value="Visible" />
+                        </MultiTrigger.Conditions>
+                        <MultiTrigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity">
+                                    <StaticResource ResourceKey="Sb_ScrollBarFadeInAnimation" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiTrigger.EnterActions>
+                        <MultiTrigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard Storyboard.TargetName="PART_HorizontalScrollBar" Storyboard.TargetProperty="Opacity">
+                                    <StaticResource ResourceKey="Sb_ScrollBarFadeOutAnimation" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </MultiTrigger.ExitActions>
+                    </MultiTrigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+</ResourceDictionary>

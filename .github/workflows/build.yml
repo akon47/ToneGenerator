@@ -1,0 +1,45 @@
+name: Build
+
+# Every push is built and tested. A tag such as 1.2.3 also publishes a release.
+on:
+  push:
+    branches: [ master, 'ci/**' ]
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build ToneGenerator.sln -c Release
+      - run: dotnet test ToneGenerator.sln -c Release --no-build
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '0.0.0' }
+          dotnet publish ToneGenerator/ToneGenerator.csproj -c Release -r win-x64 --self-contained `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none -p:Version=$version -o publish/ToneGenerator
+          if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
+          Copy-Item LICENSE publish/ToneGenerator/
+          Compress-Archive publish/ToneGenerator "ToneGenerator_${version}_Portable.zip"
+          Get-ChildItem publish/ToneGenerator, *.zip | Select-Object Name, Length
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME "ToneGenerator_$($env:GITHUB_REF_NAME)_Portable.zip" --title $env:GITHUB_REF_NAME --generate-notes --verify-tag
+          if ($LASTEXITCODE -ne 0) { throw 'release failed' }

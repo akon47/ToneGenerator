@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Colors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- 디자이너와 첫 화면이 쓰는 처음 값(어두운 테마). 실제 색은 ThemeManager 가 같은 이름으로 앱의 리소스 맨 뒤에 끼운다. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="{StaticResource ControlBackgroundColor}" />
+
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="{StaticResource PanelBackgroundColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentBrushOpacity10" Color="{StaticResource AccentColorOpacity10}" />
+    <SolidColorBrush x:Key="AccentBrushOpacity20" Color="{StaticResource AccentColorOpacity20}" />
+    <SolidColorBrush x:Key="AccentBrushOpacity30" Color="{StaticResource AccentColorOpacity30}" />
+    <SolidColorBrush x:Key="AccentBrushOpacity50" Color="{StaticResource AccentColorOpacity50}" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="{StaticResource SelectionColor}" />
+    <SolidColorBrush x:Key="SelectionBrushOpacity50" Color="{StaticResource SelectionColorOpacity50}" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+
+    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="{StaticResource SecondaryForegroundColor}" />
+    <SolidColorBrush x:Key="SoftForegroundBrush" Color="{StaticResource SoftForegroundColor}" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="{StaticResource ForegroundColor}" />
+    <SolidColorBrush x:Key="PressOverlayBrush" Color="{StaticResource PressOverlayColor}" />
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="{StaticResource AccentForegroundColor}" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="{StaticResource OverlayColor}" />
+    <SolidColorBrush x:Key="GlassTintBrush" Color="{StaticResource GlassTintColor}" />
+
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="DangerBrushOpacity10" Color="{StaticResource DangerColorOpacity10}" />
+    <SolidColorBrush x:Key="DangerBrushOpacity20" Color="{StaticResource DangerColorOpacity20}" />
+    <SolidColorBrush x:Key="DangerBrushOpacity30" Color="{StaticResource DangerColorOpacity30}" />
+    <SolidColorBrush x:Key="DangerPressedBrush" Color="{StaticResource DangerPressedColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+    <SolidColorBrush x:Key="WarningBrushOpacity10" Color="{StaticResource WarningColorOpacity10}" />
+    <SolidColorBrush x:Key="WarningBrushOpacity20" Color="{StaticResource WarningColorOpacity20}" />
+    <SolidColorBrush x:Key="WarningBrushOpacity30" Color="{StaticResource WarningColorOpacity30}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="SuccessBrushOpacity10" Color="{StaticResource SuccessColorOpacity10}" />
+    <SolidColorBrush x:Key="SuccessBrushOpacity20" Color="{StaticResource SuccessColorOpacity20}" />
+    <SolidColorBrush x:Key="SuccessBrushOpacity30" Color="{StaticResource SuccessColorOpacity30}" />
+    <SolidColorBrush x:Key="ControlFillBrush" Color="{StaticResource ControlFillColor}" />
+    <SolidColorBrush x:Key="ControlFillBrushOpacity50" Color="{StaticResource ControlFillColorOpacity50}" />
+    <SolidColorBrush x:Key="ControlFillPressedBrush" Color="{StaticResource ControlFillPressedColor}" />
+    <SolidColorBrush x:Key="ControlFillPressedBrushOpacity30" Color="{StaticResource ControlFillPressedColorOpacity30}" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="{StaticResource SeparatorColor}" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="{StaticResource ScrollThumbColor}" />
+    <SolidColorBrush x:Key="DangerForegroundBrush" Color="{StaticResource DangerForegroundColor}" />
+</ResourceDictionary>

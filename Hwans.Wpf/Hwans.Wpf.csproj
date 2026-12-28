@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 여러 앱이 그대로 넣어 쓰는 화면 라이브러리: 테마(어둡게·밝게·고대비·유리), 창 틀, 또렷한 글자, 기본 컨트롤의 모양. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Hwans.Wpf</RootNamespace>
+    <AssemblyName>Hwans.Wpf</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+</Project>

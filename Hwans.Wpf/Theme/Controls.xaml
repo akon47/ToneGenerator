@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/ScrollBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/CheckRadio.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/ComboBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/List.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/EditableTextBlock.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/MenuToolTip.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/ProgressBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/InfoBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Layout.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Window.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Slider.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/TabControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/DataGrid.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Hwans.Wpf;component/Theme/Controls/Misc.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>
