@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Hwans.Wpf.Controls"
                     xmlns:theming="clr-namespace:Hwans.Wpf.Theming">
     <ResourceDictionary.MergedDictionaries>
         <theming:SharedBrushes />
@@ -119,6 +120,7 @@
     <Setter Property="SnapsToDevicePixels" Value="True" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="controls:ComboBoxWheel.IsIgnoredWhenClosed" Value="True" />
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
     <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
